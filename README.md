@@ -95,13 +95,13 @@ Filebeat следует сконфигурировать для отправки
 
 Вывод `docker ps` более чем через 5 минут после запуска всех контейнеров (все 5 контейнеров в статусе `Up 6–7 minutes`):
 
-![Вывод docker ps — 5 запущенных контейнеров](./docker-ps-5-containers.png)
+![Вывод docker ps — 5 запущенных контейнеров](./img/docker-ps-5-containers.png)
 
 ### Интерфейс Kibana
 
 Веб-интерфейс Kibana доступен по адресу `http://192.168.80.130:5601`:
 
-![Главный экран интерфейса Kibana](./02-kibana-ui.png)
+![Главный экран интерфейса Kibana](./img/02-kibana-ui.png)
 
 ---
 
@@ -115,11 +115,11 @@ Filebeat следует сконфигурировать для отправки
 
 #### Созданный index-pattern `logstash-2026.12.13`
 
-![Созданный index-pattern logstash-2026.12.13](./02-1-kibana-index-pattern-date.png)
+![Созданный index-pattern logstash-2026.12.13](./img/02-1-kibana-index-pattern-date.png)
 
 #### Просмотр логов `logstash-*` в Kibana Discover
 
-![Просмотр логов logstash-* в Kibana Discover](./03-kibana-discover-logstash.png)
+![Просмотр логов logstash-* в Kibana Discover](./img/03-kibana-discover-logstash.png)
 
 
 </details>
