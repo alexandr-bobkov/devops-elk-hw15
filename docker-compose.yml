@@ -1,0 +1,80 @@
+services:
+  es-hot:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.18
+    container_name: es-hot
+    environment:
+      - node.name=es-hot
+      - cluster.name=elk-hw15
+      - discovery.seed_hosts=es-warm
+      - cluster.initial_master_nodes=es-hot
+      - node.roles=master,data_hot,ingest
+      - bootstrap.memory_lock=false
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms256m -Xmx256m
+    ports:
+      - "9200:9200"
+    networks:
+      - elk
+
+  es-warm:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.18
+    container_name: es-warm
+    environment:
+      - node.name=es-warm
+      - cluster.name=elk-hw15
+      - discovery.seed_hosts=es-hot
+      - cluster.initial_master_nodes=es-hot
+      - node.roles=data_warm
+      - bootstrap.memory_lock=false
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms256m -Xmx256m
+    depends_on:
+      - es-hot
+    networks:
+      - elk
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:7.17.18
+    container_name: logstash
+    environment:
+      - LS_JAVA_OPTS=-Xms256m -Xmx256m
+      - XPACK_MONITORING_ENABLED=false
+    volumes:
+      - ./logstash/pipeline:/usr/share/logstash/pipeline:ro
+    ports:
+      - "5000:5000"
+      - "5044:5044"
+    depends_on:
+      - es-hot
+    networks:
+      - elk
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:7.17.18
+    container_name: kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://es-hot:9200
+      - NODE_OPTIONS=--max-old-space-size=512
+    ports:
+      - "5601:5601"
+    depends_on:
+      - es-hot
+    networks:
+      - elk
+
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:7.17.18
+    container_name: filebeat
+    user: root
+    volumes:
+      - ./filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - logstash
+    networks:
+      - elk
+
+networks:
+  elk:
+    driver: bridge
